@@ -1,0 +1,82 @@
+html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; font-size: 14px; }
+#app { display: flex; height: 100%; }
+#panel { width: 330px; flex: none; overflow-y: auto; box-sizing: border-box; padding: 10px 12px; background: #fafafa; border-right: 1px solid #ccc; }
+#mapa { flex: 1; min-width: 0; }
+#res { width: 430px; flex: none; display: flex; flex-direction: column; box-sizing: border-box; padding: 10px; background: #fafafa; border-left: 1px solid #ccc; }
+#res[hidden], [hidden] { display: none !important; }
+h1 { font-size: 18px; margin: 0 0 6px; } h2 { font-size: 15px; margin: 14px 0 6px; border-bottom: 1px solid #ddd; } h3 { font-size: 13px; margin: 10px 0 4px; }
+.aviso, .nota { font-size: 12px; color: #555; margin: 4px 0; }
+.pie { margin-top: 16px; }
+label { display: block; margin: 3px 0; } .fila { display: flex; gap: 6px; align-items: center; } .fila input, .fila select { flex: 1; min-width: 0; }
+.buscador { position: relative; } #buscar { width: 100%; box-sizing: border-box; padding: 6px; font-size: 14px; }
+#sug { position: absolute; z-index: 2000; left: 0; right: 0; top: 100%; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid #888; max-height: 300px; overflow-y: auto; }
+#sug li { padding: 4px 8px; cursor: pointer; } #sug li.act, #sug li:hover { background: #dce8f7; }
+#leyenda { list-style: none; padding: 0; margin: 8px 0; max-height: 230px; overflow-y: auto; }
+#leyenda li { display: flex; align-items: center; gap: 4px; padding: 3px 0; }
+#leyenda .col { width: 14px; height: 14px; flex: none; border: 1px solid #333; border-radius: 3px; }
+#leyenda .nom { flex: 1; font-style: italic; min-width: 0; overflow-wrap: anywhere; } #leyenda li.oculta .nom { opacity: .4; }
+#leyenda .err { color: #b00020; font-size: 12px; font-style: normal; }
+button { cursor: pointer; padding: 4px 8px; font-size: 13px; } .botones { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.botones button.on { background: #1e6bd6; color: #fff; }
+.mini { padding: 1px 6px; font-size: 12px; }
+.sw { display: inline-block; width: 14px; height: 12px; vertical-align: middle; margin-right: 4px; border: 1px solid #666; }
+.ley div { font-size: 12px; margin: 2px 0; }
+#mapa.dibujo { cursor: crosshair; }
+.cab { display: flex; justify-content: space-between; align-items: center; } .cab button { font-size: 18px; line-height: 1; }
+.tabla { flex: 1; overflow-x: hidden; overflow-y: auto; border: 1px solid #ddd; background: #fff; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 13px; } th, td { padding: 3px 6px; text-align: left; border-bottom: 1px solid #eee; }
+th { position: sticky; top: 0; background: #eef; cursor: pointer; user-select: none; } td.nom { font-style: italic; }
+th.c-tipo { width: 105px; } th.c-cob { width: 70px; } th.c-btn { width: 64px; cursor: default; }
+td { overflow-wrap: anywhere; }
+.msg { margin: 6px 0; padding: 6px 8px; font-size: 14px; font-weight: 600; color: #7a1020; background: #fde8ea; border: 1px solid #e0a0a8; border-radius: 4px; }
+#sug li.info { color: #555; font-size: 13px; }
+td button.mini { white-space: nowrap; }
+
+/* ---------- fichas (fase 7) ---------- */
+#mapa.dibujo .leaflet-interactive { cursor: crosshair; }
+#ficha { position: fixed; z-index: 3000; top: 0; right: 0; bottom: 0; width: min(400px, 100%); box-sizing: border-box; overflow-y: auto;
+         background: #fff; border-left: 1px solid #888; box-shadow: -3px 0 12px rgba(0,0,0,.25); font-size: 15px; line-height: 1.45; }
+#ficha .fbarra { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #eef3ea; border-bottom: 1px solid #ccd; font-size: 12px; color: #444; position: sticky; top: 0; z-index: 1; }
+#ficha .fbarra button { font-size: 22px; line-height: 1; padding: 0 8px; }
+#fichaCuerpo { padding: 12px 14px 18px; }
+.fcab { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.fcab .ftit { flex: 1; min-width: 0; }
+#fichaNombre { font-size: 24px; line-height: 1.2; margin: 0 0 2px; overflow-wrap: anywhere; }
+.flatin { font-size: 17px; margin: 0; overflow-wrap: anywhere; }
+.ffam { margin: 6px 0 0; color: #333; }
+.fotros { margin: 4px 0 0; font-size: 13px; color: #444; }
+.fprot { flex: none; width: 104px; text-align: center; font-size: 11.5px; font-weight: 700; line-height: 1.2; color: #222; }
+.fprot svg { width: 44px; height: 44px; display: block; margin: 0 auto 3px; }
+.fnota { margin: 12px 0 0; padding: 8px 10px; background: #f6f6f1; border-left: 4px solid #888; border-radius: 3px; }
+.fnota.p-en_peligro { border-color: #c62828; } .fnota.p-sensible { border-color: #ef6c00; } .fnota.p-vulnerable { border-color: #f9a825; } .fnota.p-interes_especial { border-color: #1565c0; }
+.ffoto { margin: 12px 0 0; }
+.ffoto img { display: block; width: 100%; max-height: 330px; object-fit: contain; background: #f2f2f2; border-radius: 4px; }
+.ffoto figcaption, .fcred { font-size: 12px; color: #555; margin: 4px 0 0; }
+.fext { margin: 12px 0 0; }
+.fmapa { margin: 14px 0 0; }
+.fmapa button { font-size: 15px; padding: 8px 12px; }
+#ficha a { color: #0b5cad; }
+#leyprot { list-style: none; padding: 0; margin: 6px 0; }
+#leyprot li { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
+#leyprot svg { width: 24px; height: 24px; flex: none; }
+button.flink { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-style: italic; color: #0b4a96; text-align: left; text-decoration: underline; cursor: pointer; overflow-wrap: anywhere; }
+td.nom button.flink { font-size: 13px; }
+#ficha .fbotones { display: flex; gap: 6px; }
+#ficha .fbarra button { min-height: 32px; }
+#leyenda .comun { font-style: normal; color: #333; }
+.pelegir { display: flex; flex-direction: column; gap: 4px; }
+.pelegir .pitem { text-align: left; padding: 6px 8px; background: #fff; }
+.pelegir .col { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 1px solid #333; border-radius: 3px; vertical-align: middle; }
+#ficha.plegada { height: auto; bottom: auto; }
+#ficha.plegada #fichaCuerpo { display: none; }
+@media (max-width: 700px) {
+  #ficha .fbarra button { min-width: 44px; min-height: 44px; font-size: 15px; }
+  #ficha .fbarra button#fichaCerrar { font-size: 26px; }
+  #ficha.plegada { top: auto; bottom: 0; }
+  #ficha { top: auto; left: 0; width: 100%; height: 62%; border-left: 0; border-top: 2px solid #888; border-radius: 12px 12px 0 0; }
+  #fichaNombre { font-size: 22px; }
+}
+
+/* Botón para saltar al otro mapa (misma vista) */
+.leaflet-bar.boton-salto a { width: auto; padding: 0 10px; font: 600 13px/30px system-ui, sans-serif; height: 30px; white-space: nowrap; color: #1d4e2c; }
+.leaflet-bar.boton-salto a:hover { background: #eef5ee; }

@@ -414,3 +414,7 @@ html, body {
   .leaflet-control-layers-expanded .capas-header { font-size: 18px; min-height: 44px; margin: -8px -12px 6px -8px; }
   .capas-cerrar { font-size: 32px; width: 44px; height: 40px; line-height: 36px; padding: 0; }
 }
+
+/* Botón para saltar al otro mapa (misma vista) */
+.leaflet-bar.boton-salto a { width: auto; padding: 0 10px; font: 600 13px/30px system-ui, sans-serif; height: 30px; white-space: nowrap; color: #1d4e2c; }
+.leaflet-bar.boton-salto a:hover { background: #eef5ee; }

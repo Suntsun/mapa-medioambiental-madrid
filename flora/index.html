@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Flora de Madrid · mapa y fichas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <h1>Flora de Madrid</h1>
+    <p class="aviso">Las zonas del atlas se dibujan tal cual. «¿Qué crece aquí?», el mapa de riqueza y las coincidencias
+      trabajan con una <b>rejilla de 1 km</b>: son aproximados.</p>
+
+    <section>
+      <h2>Atlas</h2>
+      <div class="buscador">
+        <input id="buscar" type="search" placeholder="Buscar planta (género o especie)…" autocomplete="off">
+        <ul id="sug" hidden></ul>
+      </div>
+      <p id="msgAtlas" class="msg" hidden></p>
+      <ul id="leyenda"></ul>
+      <p id="vacio" class="nota">Elige una o varias plantas (hasta 16). Cada una sale de un color.</p>
+      <div id="coinc" hidden>
+        <h3>Coincidencias</h3>
+        <label><input type="radio" name="modo" value="ninguna" checked> Ver cada planta por separado</label>
+        <label><input type="radio" name="modo" value="todas"> Solo donde están <b>todas</b></label>
+        <label><input type="radio" name="modo" value="recuento"> Cuántas hay en cada sitio</label>
+        <label id="verzonas" hidden><input type="checkbox" id="chkzonas"> Dibujar también las zonas de cada planta</label>
+        <div id="leycoinc"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>¿Qué crece aquí?</h2>
+      <div class="botones">
+        <button id="bPunto" title="Pincha en el mapa">Pinchar un sitio</button>
+        <button id="bRect">Dibujar rectángulo</button>
+        <button id="bPoli">Dibujar polígono</button>
+        <button id="bFin" hidden>Terminar polígono</button>
+        <button id="bCancel" hidden>Cancelar</button>
+      </div>
+      <p id="ayuda" class="nota"></p>
+      <p id="msg" class="msg" hidden></p>
+      <label class="fila">Municipio:
+        <input id="muni" list="listaMunis" placeholder="Escribe o elige…" autocomplete="off">
+        <datalist id="listaMunis"></datalist>
+      </label>
+    </section>
+
+    <section>
+      <h2>Mapa de riqueza</h2>
+      <label><input type="checkbox" id="chkRiq"> Colorear según el número de plantas</label>
+      <label id="filaFam" class="fila" hidden>Familia:
+        <select id="selFam"></select>
+      </label>
+      <div id="leyriq"></div>
+    </section>
+    <section>
+      <h2>Plantas protegidas</h2>
+      <p class="nota">En la ficha de una planta protegida aparece arriba a la derecha uno de estos símbolos. Son las cuatro categorías
+        del Catálogo Regional de Especies Amenazadas de la Comunidad de Madrid (Decreto 18/1992, BOCM n.º 85, 9-4-1992). Los símbolos son propios de este mapa.</p>
+      <ul id="leyprot"></ul>
+      <p id="notaprot" class="nota"></p>
+    </section>
+    <p class="nota pie">Fichas: textos de <a href="https://es.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> (CC BY-SA),
+      fotos de <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> con licencia libre y nombres de
+      <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF</a> y <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a>.
+      El crédito de cada foto y texto va en su ficha.</p>
+    <p class="nota pie">Mapa de fondo: Esri (con datos de OpenStreetMap y otros).</p>
+  </aside>
+  <div id="mapa"></div>
+  <aside id="ficha" hidden role="dialog" aria-modal="false" aria-labelledby="fichaNombre">
+    <div class="fbarra"><span>Ficha de la planta</span><span class="fbotones"><button id="fichaPlegar" type="button" aria-expanded="true" title="Plegar o desplegar la ficha">Plegar ▾</button><button id="fichaCerrar" title="Cerrar la ficha" aria-label="Cerrar la ficha">×</button></span></div>
+    <div id="fichaCuerpo"></div>
+  </aside>
+  <aside id="res" hidden>
+    <div class="cab"><b id="resTitulo"></b><button id="resCerrar" title="Cerrar">×</button></div>
+    <p id="resNota" class="nota"></p>
+    <p id="resLeyenda" class="nota"><b>Presencia:</b> «área» = la planta está en una zona de su mapa de distribución;
+      «cita aislada» = solo hay un punto suelto, que se muestra como círculo de 5 km (no es el sitio exacto).</p>
+    <div class="botones"><button id="resCSV">Descargar CSV</button></div>
+    <div class="tabla"><table><thead><tr id="resCab"></tr></thead><tbody id="resCuerpo"></tbody></table></div>
+  </aside>
+</div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="indice.js"></script>
+<script src="fichas.js"></script>
+<script src="nucleo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
