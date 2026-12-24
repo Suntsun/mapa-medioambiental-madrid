@@ -21,31 +21,13 @@
     attributionControl: false
   });
 
-  /* ── 1b. BOTÓN «VER FLORA» (abre el mapa de flora en la misma vista) ── */
-  // La vista viaja en el hash: #zoom/lat/lng. Se lee aquí al cargar.
+  /* ── 1b. VISTA DESDE EL ENLACE Y PANEL DE FLORA ──────── */
+  // La vista puede venir en el hash: #zoom/lat/lng (la usa el botón del mapa de flora suelto).
   (function () {
     const m = /^#(\d{1,2})\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(location.hash);
     if (m) map.setView([+m[2], +m[3]], +m[1]);
-    const destino = 'flora/index.html';   // el mapa de flora va dentro de este repo, en flora/
-    const Boton = L.Control.extend({
-      options: { position: 'topleft' },
-      onAdd: function () {
-        const caja = L.DomUtil.create('div', 'leaflet-bar boton-salto');
-        const a = L.DomUtil.create('a', '', caja);
-        a.textContent = 'Ver flora';
-        a.title = 'Abrir el mapa de flora en esta misma zona';
-        const poner = function () {
-          const c = map.getCenter();
-          a.href = destino + '#' + map.getZoom() + '/' + c.lat.toFixed(5) + '/' + c.lng.toFixed(5);
-        };
-        poner();
-        map.on('moveend', poner);
-        L.DomEvent.disableClickPropagation(caja);
-        return caja;
-      }
-    });
-    new Boton().addTo(map);
   })();
+  if (window.iniciarFlora) window.iniciarFlora(map);   // botón «Flora» (js/flora.js)
 
   /* ── 2. CAPAS BASE ──────────────────────────────────── */
   const baseLayers = {};

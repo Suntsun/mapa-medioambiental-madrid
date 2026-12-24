@@ -418,3 +418,14 @@ html, body {
 /* Botón para saltar al otro mapa (misma vista) */
 .leaflet-bar.boton-salto a { width: auto; padding: 0 10px; font: 600 13px/30px system-ui, sans-serif; height: 30px; white-space: nowrap; color: #1d4e2c; }
 .leaflet-bar.boton-salto a:hover { background: #eef5ee; }
+
+/* Panel de flora (js/flora.js): el panel ocupa 330 px a la izquierda; los controles de la izquierda se apartan */
+#flora-host { position: fixed; top: 0; left: 0; z-index: 1500; }
+.flora-abierta .leaflet-left { left: 330px; }
+@media (max-width: 700px) { .flora-abierta .leaflet-left { left: 0; } }
+.leaflet-bar.boton-salto a.on { background: #1d4e2c; color: #fff; }
+.leaflet-container.dibujo, .leaflet-container.dibujo .leaflet-interactive { cursor: crosshair; }
+/* Ventana «¿cuál quieres ver?» al pinchar varias plantas (vive en el mapa, fuera del panel) */
+.pelegir { display: flex; flex-direction: column; gap: 4px; }
+.pelegir .pitem { text-align: left; padding: 6px 8px; background: #fff; cursor: pointer; }
+.pelegir .col { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 1px solid #333; border-radius: 3px; vertical-align: middle; }

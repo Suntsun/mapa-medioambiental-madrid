@@ -1,7 +1,9 @@
 /* Mapa de flora de Madrid (fase 6 + fichas de la fase 7). Datos: indice.js (rejilla de 1 km, bitsets) y capas/<clave>.js (geometría). */
 (function () {
   'use strict';
-  var N = window.NUCLEO, $ = function (id) { return document.getElementById(id); };
+  // Modo embebido: el mapa hídrico pone window.FLORA_EMBEBIDA = {map, root (ShadowRoot con el panel), base: 'flora/'}.
+  var EMB = window.FLORA_EMBEBIDA || null, ROOT = EMB ? EMB.root : document, BASE = EMB ? EMB.base : '';
+  var N = window.NUCLEO, $ = function (id) { return ROOT.getElementById(id); };
   var PARAMS = new URLSearchParams(location.search);
   // Paleta fija de 16 colores (separación mínima CIEDE2000 18,5 / ΔE76 25,8; ver scripts/prototipos/paleta_fase6.py)
   var PALETA = ['#e6194b', '#11d411', '#1abaff', '#ffa31a', '#24448f', '#c94dff', '#8f5924', '#248f79',
@@ -27,20 +29,23 @@
   var FIC = (typeof FICHAS !== 'undefined') ? FICHAS : {}, PRO = (typeof PROT !== 'undefined') ? PROT : {};
 
   // ---------- mapa ----------
-  var map = L.map('mapa', { zoomAnimation: false, fadeAnimation: false, preferCanvas: true }).setView([40.5, -3.7], 9);
-  if (!PARAMS.has('sinfondo')) {
+  var map = EMB ? EMB.map : L.map('mapa', { zoomAnimation: false, fadeAnimation: false, preferCanvas: true }).setView([40.5, -3.7], 9);
+  var activa = !EMB;      // embebida empieza oculta hasta que el mapa hídrico llama a FLORA.activar(true)
+  if (!EMB && !PARAMS.has('sinfondo')) {
     // Esri y no OSM: tile.openstreetmap.org bloquea las peticiones sin Referer (file://), igual que pasó en fase 4
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18,
       attribution: 'Teselas &copy; Esri, HERE, Garmin, &copy; colaboradores de OpenStreetMap' }).addTo(map);
   }
-  L.geoJSON({ type: 'Feature', geometry: CONTORNO_G }, { style: { color: '#333', weight: 1.5, fill: false }, interactive: false }).addTo(map);
-  map.fitBounds([[40.1, -4.6], [41.2, -3.0]]);
+  if (!EMB) {
+    L.geoJSON({ type: 'Feature', geometry: CONTORNO_G }, { style: { color: '#333', weight: 1.5, fill: false }, interactive: false }).addTo(map);
+    map.fitBounds([[40.1, -4.6], [41.2, -3.0]]);
+  }
 
   // Botón «Ver mapa hídrico»: abre el otro mapa en la misma vista (hash #zoom/lat/lng, que también se lee aquí).
   // Publicado, la flora vive en mapa-madrid-hidrico/flora/, así que el hídrico está en ../index.html.
   // En el taller (mapa-flora/web/fase7/) se va al hídrico vecino; con file:// a la versión publicada, porque
   // el mapa hídrico no carga sus datos abierto como fichero (usa fetch).
-  (function () {
+  if (!EMB) (function () {
     var m = /^#(\d{1,2})\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(location.hash);
     if (m) map.setView([+m[2], +m[3]], +m[1]);
     var enTaller = /\/web\/fase7\//.test(location.pathname);
@@ -67,9 +72,10 @@
     new Boton().addTo(map);
   })();
 
+  var panesFlora = [];
   // Capa de celdas de 1 km (canvas por debajo de las zonas)
   function CeldasLayer(nombre, z) {
-    var pane = map.createPane(nombre); pane.style.zIndex = z; pane.style.pointerEvents = 'none';
+    var pane = map.createPane(nombre); pane.style.zIndex = z; pane.style.pointerEvents = 'none'; panesFlora.push(pane);
     this.canvas = L.DomUtil.create('canvas', '', pane); this.vals = null; this.color = null; this.esq = null;
     var self = this; map.on('move zoom resize viewreset', function () { self.dibujar(); });
   }
@@ -111,7 +117,7 @@
     return new Promise(function (ok, ko) {
       window.CAPAS = window.CAPAS || {};
       if (CAPAS[k]) return ok(CAPAS[k]);
-      var s = document.createElement('script'); s.src = 'capas/' + k + '.js';
+      var s = document.createElement('script'); s.src = BASE + 'capas/' + k + '.js';
       s.onload = function () { CAPAS[k] ? ok(CAPAS[k]) : ko(new Error('capa vacía')); };
       s.onerror = function () { ko(new Error('no se pudo cargar')); };
       document.head.appendChild(s);
@@ -131,7 +137,7 @@
       if (sel.indexOf(s) < 0) return;
       s.capa = L.geoJSON(fc, { style: function () { return estilo(s.color); }, interactive: true });
       s.capa.on('click', function (e) { if (!modo) pinchaZona(e.latlng); });   // pinchar la zona (si no se está dibujando) abre la ficha
-      if (s.visible && mostrarZonas()) s.capa.addTo(map);
+      if (activa && s.visible && mostrarZonas()) s.capa.addTo(map);
       refrescar();
     }).catch(function (e) { s.error = e.message; refrescar(); });
   }
@@ -141,7 +147,7 @@
     sel.splice(i, 1); refrescar();
   }
   function mostrarZonas() { return modoCoinc() === 'ninguna' || $('chkzonas').checked; }
-  function modoCoinc() { return sel.length >= 2 ? document.querySelector('input[name=modo]:checked').value : 'ninguna'; }
+  function modoCoinc() { return sel.length >= 2 ? ROOT.querySelector('input[name=modo]:checked').value : 'ninguna'; }
 
   function avisoAtlas(t) { $('msgAtlas').textContent = t; $('msgAtlas').hidden = !t; }
   function aviso(t) { $('msg').textContent = t; $('msg').hidden = !t; }
@@ -168,7 +174,7 @@
     $('verzonas').hidden = modoCoinc() === 'ninguna';
     sel.forEach(function (s) {
       if (!s.capa) return;
-      var debe = s.visible && mostrarZonas();
+      var debe = activa && s.visible && mostrarZonas();
       if (debe && !map.hasLayer(s.capa)) s.capa.addTo(map);
       if (!debe && map.hasLayer(s.capa)) map.removeLayer(s.capa);
     });
@@ -245,9 +251,9 @@
       b.appendChild(nombreI(porClave[s.k].nombre));
       b.onclick = function () { map.closePopup(); abrirFicha(s.k); }; d.appendChild(b);
     });
-    L.popup({ maxWidth: 300 }).setLatLng(ll).setContent(d).openOn(map);
+    popupFlora = L.popup({ maxWidth: 300 }).setLatLng(ll).setContent(d).openOn(map);
   }
-  var fichaK = null;
+  var fichaK = null, popupFlora = null;
   function abrirFicha(k) {
     k = String(k); var p = porClave[k]; if (!p) return false;
     fichaK = k;
@@ -273,7 +279,7 @@
     }
     if (f.p && /^\d+\.(jpg|png|webp)$/.test(f.p)) {
       var fg = el('figure', 'ffoto'), im = document.createElement('img');
-      im.src = 'fotos/' + f.p; im.alt = 'Foto de ' + (f.c || p.nombre); im.loading = 'lazy';
+      im.src = BASE + 'fotos/' + f.p; im.alt = 'Foto de ' + (f.c || p.nombre); im.loading = 'lazy';
       im.onerror = function () { fg.remove(); };       // si falta el fichero, la sección desaparece
       fg.appendChild(im);
       var cap = el('figcaption'), txt = 'Foto: ' + (f.pa || 'autoría en Wikimedia Commons') + ', ' + f.pl;
@@ -347,7 +353,7 @@
     ley.appendChild(div); ley.appendChild(nota);
     ultimoCoinc = { modo: m, n: n, cnt: cnt };
   }
-  document.querySelectorAll('input[name=modo]').forEach(function (r) { r.onchange = refrescar; });
+  ROOT.querySelectorAll('input[name=modo]').forEach(function (r) { r.onchange = refrescar; });
   $('chkzonas').onchange = refrescar;
 
   // ---------- buscador ----------
@@ -480,7 +486,7 @@
   }
   function actualizarResAtlas() {
     var lleno = sel.length >= PALETA.length;
-    document.querySelectorAll('#resCuerpo button').forEach(function (b) { b.disabled = lleno || sel.some(function (s) { return s.k === b.dataset.k; }); });
+    ROOT.querySelectorAll('#resCuerpo button').forEach(function (b) { b.disabled = lleno || sel.some(function (s) { return s.k === b.dataset.k; }); });
   }
   $('resCerrar').onclick = function () { consulta = null; capaConsulta.clearLayers(); pintarRes(); };
   function csvConsulta() {   // mismo orden que la tabla en pantalla; «;» como separador y coma decimal (Excel en español)
@@ -503,7 +509,7 @@
     pts = []; rectIni = null; modo = m; if (m) aviso('');
     ['punto', 'rect', 'poli'].forEach(function (x) { $({ punto: 'bPunto', rect: 'bRect', poli: 'bPoli' }[x]).classList.toggle('on', x === m); });
     $('bFin').hidden = m !== 'poli'; $('bCancel').hidden = !m; $('ayuda').textContent = m ? AYUDA[m] : '';
-    $('mapa').classList.toggle('dibujo', !!m);
+    map.getContainer().classList.toggle('dibujo', !!m);
     if (m === 'rect') map.dragging.disable(); else map.dragging.enable();
     if (m === 'poli') map.doubleClickZoom.disable(); else map.doubleClickZoom.enable();
   }
@@ -575,10 +581,19 @@
   }
 
   // ---------- API para pruebas ----------
+  // Embebida: mostrar u ocultar todo lo que la flora dibuja en el mapa hídrico (las plantas elegidas se conservan).
+  function activar(on) {
+    activa = !!on;
+    if (!activa) { setModo(null); cerrarFicha(); if (popupFlora) map.closePopup(popupFlora); }   // solo el popup propio, no los del hídrico
+    panesFlora.forEach(function (pn) { pn.style.display = activa ? '' : 'none'; });
+    if (activa) capaConsulta.addTo(map); else map.removeLayer(capaConsulta);
+    refrescar();
+  }
   window.FLORA = {
+    activar: activar, activa: function () { return activa; },
     anadir: anadir, quitar: quitar, consultaPunto: consultaPunto, consultaMunicipio: consultaMunicipio, consultaPoligono: consultaPoligono,
     csv: function () { return consulta ? csvConsulta() : null; },
-    setCoinc: function (m) { document.querySelector('input[name=modo][value=' + m + ']').checked = true; refrescar(); return ultimoCoinc; },
+    setCoinc: function (m) { ROOT.querySelector('input[name=modo][value=' + m + ']').checked = true; refrescar(); return ultimoCoinc; },
     setRiqueza: function (on, fam) {
       $('chkRiq').checked = on;
       if (FAMILIAS) { famSel = fam === undefined || fam === null ? -2 : FAMILIAS.lista.indexOf(fam); $('selFam').value = String(famSel); }
@@ -586,11 +601,11 @@
     },
     ultimaConsulta: function () { return consulta ? { titulo: consulta.titulo, nota: consulta.nota, n: consulta.filas.length } : null; },
     msg: function () { return $('msg').hidden ? '' : $('msg').textContent; },
-    leyRiq: function () { return Array.prototype.map.call(document.querySelectorAll('#leyriq .ley div'), function (d) { return d.textContent; }); },
+    leyRiq: function () { return Array.prototype.map.call(ROOT.querySelectorAll('#leyriq .ley div'), function (d) { return d.textContent; }); },
     estado: function () { return { sel: sel.map(function (s) { return { k: s.k, color: s.color, visible: s.visible, feats: s.capa ? s.capa.getLayers().length : 0, error: s.error }; }),
                                     nPlantas: plantas.length, nCeldas: NC, hayFamilias: !!FAMILIAS, nFamilias: FAMILIAS ? FAMILIAS.lista.length : 0 }; },
     buscar: function (q) { return buscarMixto(q, 12).map(function (i) { return plantas[i].nombre; }); },
-    sugerencias: function () { return Array.prototype.map.call(document.querySelectorAll('#sug li'), function (l) { return l.innerText; }); },
+    sugerencias: function () { return Array.prototype.map.call(ROOT.querySelectorAll('#sug li'), function (l) { return l.innerText; }); },
     celdaLL: function (a, b) { return rej.celdaLL(a, b); },
     abrirFicha: abrirFicha, cerrarFicha: cerrarFicha,
     candidatosClic: function (k) {      // para pruebas: un punto de pantalla DENTRO de cada trozo de la capa de k
@@ -612,5 +627,6 @@
       cursivaLatin: !!f.querySelector('#fichaNombre i, .flatin i'), foto: !!f.querySelector('.ffoto img'), enlaces: f.querySelectorAll('a').length }; }
   };
   refrescar();
-  if (PARAMS.has('ficha') && porClave[PARAMS.get('ficha')]) { anadir(PARAMS.get('ficha')); abrirFicha(PARAMS.get('ficha')); }   // enlace directo: index.html?ficha=<gbif_clave>
+  if (EMB) activar(false);
+  if (!EMB && PARAMS.has('ficha') && porClave[PARAMS.get('ficha')]) { anadir(PARAMS.get('ficha')); abrirFicha(PARAMS.get('ficha')); }   // enlace directo: index.html?ficha=<gbif_clave>
 })();
