@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================
 # descargar_datos.sh — Descarga reproducible de GeoJSON
-# Mapa Hídrico y Medioambiental · Comunidad de Madrid
+# Mapa Medioambiental · Comunidad de Madrid
 #
 # Uso:   bash scripts/descargar_datos.sh
 # Req:   curl, python3 (stdlib)
@@ -413,7 +413,7 @@ import json, time, urllib.request, urllib.parse, os
 def geocodificar(query):
     params = urllib.parse.urlencode({'q': query, 'format': 'json', 'limit': 1, 'countrycodes': 'es'})
     url = f'https://nominatim.openstreetmap.org/search?{params}'
-    req = urllib.request.Request(url, headers={'User-Agent': 'mapa-madrid-hidrico/1.0 (github.com/Suntsun)'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'mapa-medioambiental-madrid/1.0 (github.com/Suntsun)'})
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read())

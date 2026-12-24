@@ -1,5 +1,5 @@
 /**
- * mapa.js — Lógica principal del Mapa Hídrico y Medioambiental
+ * mapa.js — Lógica principal del Mapa Medioambiental
  * Comunidad de Madrid
  *
  * Capas:

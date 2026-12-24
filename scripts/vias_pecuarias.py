@@ -51,7 +51,7 @@ from shapely.validation import make_valid
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(RAIZ, 'data')
 CACHE = os.environ.get('CACHE_DIR')
-UA = {'User-Agent': 'mapa-madrid-hidrico/1.0 (github.com/Suntsun/mapa-madrid-hidrico)'}
+UA = {'User-Agent': 'mapa-medioambiental-madrid/1.0 (github.com/Suntsun/mapa-medioambiental-madrid)'}
 
 WFS_VP = ('https://idem.comunidad.madrid/geoidem/Zonas/ows?service=WFS&version=2.0.0'
           '&request=GetFeature&typeNames=Zonas:IDEM_MA_VIAS_PECUARIAS'

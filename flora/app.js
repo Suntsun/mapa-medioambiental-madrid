@@ -50,15 +50,15 @@
     if (m) map.setView([+m[2], +m[3]], +m[1]);
     var enTaller = /\/web\/fase7\//.test(location.pathname);
     var destino = !enTaller ? '../index.html'
-      : location.protocol === 'file:' ? 'https://suntsun.github.io/mapa-madrid-hidrico/'
+      : location.protocol === 'file:' ? 'https://suntsun.github.io/mapa-medioambiental-madrid/'
       : '../../../mapa-madrid-hidrico/index.html';
     var Boton = L.Control.extend({
       options: { position: 'topleft' },
       onAdd: function () {
         var caja = L.DomUtil.create('div', 'leaflet-bar boton-salto');
         var a = L.DomUtil.create('a', '', caja);
-        a.textContent = 'Ver mapa hídrico';
-        a.title = 'Abrir el mapa hídrico en esta misma zona';
+        a.textContent = 'Ver mapa completo';
+        a.title = 'Abrir el mapa medioambiental (agua, espacios protegidos, vías pecuarias y flora) en esta misma zona';
         function poner() {
           var c = map.getCenter();
           a.href = destino + '#' + map.getZoom() + '/' + c.lat.toFixed(5) + '/' + c.lng.toFixed(5);

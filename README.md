@@ -1,8 +1,10 @@
-# Mapa Hídrico y Medioambiental — Comunidad de Madrid
+# Mapa Medioambiental Madrid
 
-**[▶ Ver el mapa](https://suntsun.github.io/mapa-madrid-hidrico/)**
+**[▶ Ver el mapa](https://suntsun.github.io/mapa-medioambiental-madrid/)**
 
 Mapa web interactivo construido con **Leaflet 1.9.4** (vendorizado en `vendor/leaflet/`) y datos estáticos GeoJSON. Muestra 18 capas temáticas activables de la Comunidad de Madrid: recursos hídricos, espacios naturales protegidos, vías pecuarias, división administrativa y equipamientos ambientales. Al abrirlo se ven encendidos los ríos y los embalses; el resto de capas se activan desde el control de capas (arriba a la derecha).
+
+El botón **Flora** (arriba a la izquierda) abre encima del mapa el atlas de la flora silvestre de Madrid: 1373 especies con su zona de distribución y su ficha. Se puede usar a la vez que las capas del mapa.
 
 **Para quién es:** senderistas, ganaderos y pastores, educación ambiental, estudiantes de montes y forestales, agentes forestales y curiosos del territorio.
 
@@ -143,6 +145,26 @@ Cada carpeta explica qué muestra una capa y de dónde salen sus datos. Pulsa so
 </details>
 
 <details>
+<summary><b>Flora silvestre</b></summary>
+
+- Qué muestra: dónde crece cada una de las 1373 plantas silvestres de la Comunidad de Madrid, con una ficha por especie (foto, texto, nombre común y, si está protegida, su categoría). Permite buscar plantas, ver varias a la vez, preguntar qué crece en un sitio, un municipio o una zona dibujada, y colorear el territorio según el número de especies.
+- Avisos:
+  - Las consultas de «¿Qué crece aquí?», las coincidencias y la riqueza usan una rejilla de 1 km, así que son aproximadas.
+  - Los hallazgos sueltos se dibujan como círculos de 5 km para no señalar sitios exactos.
+  - Si un dato no existe en las fuentes abiertas, la ficha no lo muestra. Nunca se rellena ni se inventa.
+- Fuentes:
+  - Obra de referencia: Grijalbo Cervantes, J. *Flora de Madrid*.
+  - Nombres científicos y familias: GBIF (Global Biodiversity Information Facility).
+  - Textos de las fichas: Wikipedia en español. Cada ficha enlaza su artículo.
+  - Fotos de las fichas: Wikimedia Commons, solo con licencias libres. Cada foto lleva su autor y su licencia.
+  - Nombres comunes y enlaces entre fuentes: Wikidata.
+  - Especies protegidas: Decreto 18/1992 de la Comunidad de Madrid (BOCM n.º 85, 9-4-1992) y Catálogo Regional de Especies Amenazadas de Fauna y Flora Silvestres de la Comunidad de Madrid.
+  - Nombres en caso de duda: Flora iberica (Real Jardín Botánico, CSIC).
+- También se puede abrir sola, sin las demás capas: [ver solo la flora](https://suntsun.github.io/mapa-medioambiental-madrid/flora/).
+
+</details>
+
+<details>
 <summary><b>Mapa base y reproducción de los datos</b></summary>
 
 - Mapas base: IGN Base (Instituto Geográfico Nacional), OpenStreetMap y Esri World Light Gray (versión «minimalista ocre»).
@@ -154,7 +176,7 @@ Cada carpeta explica qué muestra una capa y de dónde salen sus datos. Pulsa so
 
 ## Contribuir
 
-¿Echas en falta una capa o has visto un error en el mapa? Abre una incidencia desde [Issues](https://github.com/Suntsun/mapa-madrid-hidrico/issues/new/choose) y elige el formulario que corresponda:
+¿Echas en falta una capa o has visto un error en el mapa? Abre una incidencia desde [Issues](https://github.com/Suntsun/mapa-medioambiental-madrid/issues/new/choose) y elige el formulario que corresponda:
 
 - **Proponer una capa nueva:** indica qué capa quieres, en qué zona y, si la conoces, la fuente oficial de los datos.
 - **Avisar de un error:** cuéntanos qué capa falla, dónde (municipio o zona) y qué esperabas ver.
@@ -164,3 +186,5 @@ Cada carpeta explica qué muestra una capa y de dónde salen sus datos. Pulsa so
 El código se publica bajo licencia [PolyForm Noncommercial 1.0.0](LICENSE): puedes verlo, usarlo y modificarlo gratis para fines no comerciales (uso personal, estudio, investigación, docencia, ONG y administraciones), pero no venderlo ni usarlo con fines comerciales. Para un uso comercial, escríbeme. Las versiones publicadas antes del 18 de diciembre de 2026 se distribuyeron bajo licencia MIT.
 
 Los datos conservan la licencia de cada fuente: IDEM de la Comunidad de Madrid (CC BY 4.0), OpenStreetMap (ODbL), MITECO (según su aviso legal) e IGN. Los ficheros de `data/` no están cubiertos por la licencia del código. Los derivados de OpenStreetMap (ríos, arroyos, algunos tramos de vías pecuarias y el tramo urbano de la Cañada Real Galiana) se distribuyen bajo ODbL: © colaboradores de OpenStreetMap. Consulta cada capa más arriba para ver su fuente concreta.
+
+En la flora (`flora/`), los textos de Wikipedia se reutilizan bajo CC BY-SA, cada foto de Wikimedia Commons conserva su licencia y su autor (indicados en su ficha), y los datos de Wikidata son CC0.
