@@ -2,9 +2,13 @@
 
 **[▶ Ver el mapa](https://suntsun.github.io/mapa-medioambiental-madrid/)**
 
-Mapa web interactivo construido con **Leaflet 1.9.4** (vendorizado en `vendor/leaflet/`) y datos estáticos GeoJSON. Muestra 18 capas temáticas activables de la Comunidad de Madrid: recursos hídricos, espacios naturales protegidos, vías pecuarias, división administrativa y equipamientos ambientales. Al abrirlo se ven encendidos los ríos y los embalses; el resto de capas se activan desde el control de capas (arriba a la derecha).
+Explora el territorio de la Comunidad de Madrid a través de este mapa web interactivo, construido con Leaflet 1.9.4 (incluido localmente en `vendor/leaflet/`) y datos geográficos abiertos en formato GeoJSON.
 
-El botón **Flora** (arriba a la izquierda) abre encima del mapa el atlas de la flora silvestre de Madrid: 1373 especies con su zona de distribución y su ficha. Se puede usar a la vez que las capas del mapa.
+Podrás descubrir y combinar 18 capas temáticas relacionadas con el medio natural y el territorio: ríos y embalses, espacios naturales protegidos, vías pecuarias, municipios y divisiones administrativas, equipamientos ambientales y mucho más.
+
+Al abrir el mapa encontrarás ya visible el mapa de municipios. El resto de capas puedes activarlas y desactivarlas fácilmente desde el selector situado en la esquina superior derecha.
+
+¿Te interesa la flora de Madrid? Pulsa el botón **Flora**, en la esquina superior izquierda, y accederás al atlas de flora silvestre: 1.373 especies, con sus áreas de distribución y fichas informativas. Además, puedes consultarlo sin dejar de utilizar las capas del mapa.
 
 **Para quién es:** senderistas, ganaderos y pastores, educación ambiental, estudiantes de montes y forestales, agentes forestales y curiosos del territorio.
 
