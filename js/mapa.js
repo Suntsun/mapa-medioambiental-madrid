@@ -542,7 +542,7 @@
     });
 
     // Capas encendidas al abrir (antes de crear el control para que salgan marcadas)
-    ['Ríos', 'Embalses'].forEach(function (k) {
+    ['Límites Municipales'].forEach(function (k) {
       if (overlaysOrdenado[k]) overlaysOrdenado[k].addTo(map);
     });
 
