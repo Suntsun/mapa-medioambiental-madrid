@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona el Mapa Medioambiental Madrid</title>
+<meta name="description" content="Presentación paso a paso del Mapa Medioambiental Madrid: capas, leyenda, ventanas de información y atlas de flora silvestre.">
+<style>
+  :root {
+    --fondo: #f4f1ea;
+    --tinta: #1f2a30;
+    --suave: #56636b;
+    --verde: #2e6b3f;
+    --azul: #1565c0;
+    --barra: #2f3b45;
+    --borde: #d9d3c7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--barra); color: var(--tinta);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+
+  .escenario { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  /* Diapositiva 16:9 que se escala a la ventana */
+  .diapo { position: absolute; width: min(100vw, calc((100vh - 56px) * 16 / 9)); aspect-ratio: 16 / 9;
+    background: var(--fondo); display: none; overflow: hidden; container-type: inline-size; top: 0; }
+  .diapo.activa { display: grid; }
+
+  /* Diseño general: texto a la izquierda, captura a la derecha */
+  .diapo { grid-template-columns: 34% 66%; grid-template-rows: minmax(0, 1fr); }
+  .texto { padding: 6cqw 3.4cqw 4cqw 4.4cqw; display: flex; flex-direction: column; justify-content: center; gap: 1.6cqw; }
+  .paso { font-size: 1.15cqw; letter-spacing: .14em; text-transform: uppercase; color: var(--verde); font-weight: 700; }
+  h1, h2 { margin: 0; line-height: 1.12; font-weight: 750; }
+  h2 { font-size: 3.1cqw; }
+  p { margin: 0; font-size: 1.65cqw; line-height: 1.5; color: var(--suave); }
+  p b { color: var(--tinta); }
+  ul { margin: 0; padding-left: 1.3em; font-size: 1.55cqw; line-height: 1.55; color: var(--suave); }
+  li b { color: var(--tinta); }
+  .imagen { position: relative; padding: 3cqw 3cqw 3cqw 0; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .imagen img { max-width: 100%; max-height: 100%; border-radius: .8cqw; border: 1px solid var(--borde);
+    box-shadow: 0 1.2cqw 3cqw rgba(31, 42, 48, .22); display: block; }
+
+
+  /* Portada y cierre */
+  .portada { grid-template-columns: 42% 58%; background: linear-gradient(135deg, #f4f1ea 0%, #e8efe4 100%); }
+  .portada h1 { font-size: 4.6cqw; }
+  .portada .sub { font-size: 2cqw; color: var(--tinta); }
+  .boton { display: inline-block; align-self: flex-start; margin-top: 1cqw; background: var(--verde); color: #fff;
+    text-decoration: none; font-weight: 650; font-size: 1.6cqw; padding: 1cqw 2cqw; border-radius: .7cqw; }
+  .boton:hover { background: #24572f; }
+  .nota { font-size: 1.2cqw; }
+
+  /* Móvil: la captura vertical se centra */
+  .vertical .imagen img { height: 100%; width: auto; max-width: none; }
+
+  /* Barra de navegación */
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center;
+    justify-content: center; gap: 18px; color: #dfe6ea; font-size: 15px; user-select: none; }
+  .nav button { background: transparent; color: #fff; border: 1px solid #5d6b75; border-radius: 6px;
+    font-size: 15px; padding: 7px 16px; cursor: pointer; }
+  .nav button:hover:not(:disabled) { background: #3d4b56; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .progreso { position: fixed; left: 0; top: 0; height: 4px; background: #7cb342; transition: width .25s; }
+  .nav a { color: #b8d8a0; }
+
+  @media (max-width: 700px) and (orientation: portrait) {
+    /* En móvil vertical, texto arriba e imagen abajo */
+    .diapo { width: 100vw; height: calc(100vh - 56px); aspect-ratio: auto; grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr; container-type: normal; }
+    .portada { grid-template-columns: 1fr; }
+    .texto { padding: 22px 20px 6px; gap: 8px; }
+    .paso { font-size: 12px; } h2 { font-size: 24px; } .portada h1 { font-size: 30px; }
+    .portada .sub { font-size: 17px; } p, ul { font-size: 15px; } .nota { font-size: 13px; }
+    .boton { font-size: 15px; padding: 10px 16px; border-radius: 6px; }
+    .imagen { padding: 10px 14px 14px; min-height: 0; }
+    .imagen img { border-radius: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="progreso" id="progreso"></div>
+<main class="escenario" id="escenario">
+
+  <section class="diapo portada">
+    <div class="texto">
+      <div class="paso">Guía rápida</div>
+      <h1>Mapa Medioambiental Madrid</h1>
+      <p class="sub">Cómo funciona, paso a paso.</p>
+      <p>El agua, los espacios protegidos, las vías pecuarias y la flora silvestre de la Comunidad de Madrid en un solo mapa.</p>
+      <a class="boton" href="../../" target="_blank" rel="noopener">Abrir el mapa</a>
+      <p class="nota">Pasa de diapositiva con las flechas del teclado, con los botones de abajo o deslizando el dedo.</p>
+    </div>
+    <div class="imagen"><img src="img/07_flora_atlas.webp" alt="El mapa con el atlas de flora abierto: rebollo, encina y pino silvestre"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">1 · Al abrirlo</div>
+      <h2>Empiezas con los municipios</h2>
+      <p>Al entrar solo se ven los <b>límites de los municipios</b>, para que el mapa no salga recargado.</p>
+      <p>Muévete por el mapa y haz zoom para ver todos los detalles que hay en él.</p>
+    </div>
+    <div class="imagen"><img src="img/01_apertura.webp" alt="Vista inicial del mapa con los límites municipales"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">2 · Capas</div>
+      <h2>Enciende lo que quieras ver</h2>
+      <p>El botón de <b>capas</b>, arriba a la derecha, abre la lista. Marca o desmarca cada casilla.</p>
+      <ul>
+        <li>Aguas, espacios protegidos, vías pecuarias, comarcas forestales…</li>
+        <li>Encima de la lista puedes cambiar el <b>mapa de fondo</b>.</li>
+      </ul>
+    </div>
+    <div class="imagen"><img src="img/02_capas.webp" alt="La lista de capas abierta con ríos, embalses y el Parque Nacional encendidos"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">3 · Leyenda</div>
+      <h2>Qué significa cada color</h2>
+      <p>La <b>leyenda</b>, a la derecha, explica cada línea y cada color del mapa.</p>
+      <p>Si te tapa el mapa, plégala con el botón <b>−</b> y vuelve a abrirla con <b>+</b>.</p>
+    </div>
+    <div class="imagen"><img src="img/03_leyenda.webp" alt="La leyenda abierta junto al mapa con ríos, embalses y el Parque Nacional"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">4 · Información</div>
+      <h2>Pincha para saber qué es cada cosa</h2>
+      <p>Pincha en un río, un embalse, un espacio protegido o una cañada y se abre una <b>ventana con su nombre</b> y, si los hay, más datos.</p>
+      <p>En el ejemplo, el embalse de Santillana.</p>
+    </div>
+    <div class="imagen"><img src="img/04_popup.webp" alt="Ventana con el nombre del embalse de Santillana al pinchar sobre él"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">5 · Combinar</div>
+      <h2>Junta capas y compara</h2>
+      <p>Las capas se pueden ver a la vez. Así se aprecia, por ejemplo, por dónde cruzan las <b>cañadas reales</b> por distintos <b>espacios protegidos</b>.</p>
+    </div>
+    <div class="imagen"><img src="img/05_combinar.webp" alt="Cañadas reales sobre las zonas ZEC y ZEPA"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">6 · Flora</div>
+      <h2>El atlas de flora silvestre</h2>
+      <p>El botón <b>Flora</b>, arriba a la izquierda, abre un panel con <b>1.373 especies</b> de plantas silvestres.</p>
+      <p>Las capas del mapa siguen funcionando mientras lo usas. Para cerrarlo, pulsa <b>Cerrar</b>.</p>
+    </div>
+    <div class="imagen"><img src="img/06_flora_panel.webp" alt="El panel de flora abierto a la izquierda del mapa"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">7 · Buscar plantas</div>
+      <h2>¿Dónde crece cada planta?</h2>
+      <p>Escribe el nombre en el buscador y el mapa dibuja su <b>zona de distribución</b>.</p>
+      <ul>
+        <li>Puedes ver hasta <b>16 plantas</b> a la vez, cada una de un color.</li>
+        <li>También puedes ver solo los sitios donde coinciden todas.</li>
+      </ul>
+    </div>
+    <div class="imagen"><img src="img/07_flora_atlas.webp" alt="Rebollo, encina y pino silvestre dibujados en el mapa, cada uno de un color"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">8 · Ficha</div>
+      <h2>La ficha de cada planta</h2>
+      <p>Cada planta tiene su <b>ficha</b> con foto, familia y una descripción.</p>
+      <p>Las plantas protegidas llevan un símbolo con su categoría de protección en la Comunidad de Madrid.</p>
+    </div>
+    <div class="imagen"><img src="img/08_flora_ficha.webp" alt="Ficha del rebollo (Quercus pyrenaica) con foto y descripción"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">9 · ¿Qué crece aquí?</div>
+      <h2>Las plantas de un sitio</h2>
+      <p>Pincha un punto, dibuja una zona o elige un <b>municipio</b>, y sale la lista de plantas que crecen allí.</p>
+      <p>En Rascafría, por ejemplo, salen 840. La lista se puede <b>descargar</b> como hoja de cálculo.</p>
+    </div>
+    <div class="imagen"><img src="img/09_flora_aqui.webp" alt="Lista de plantas que crecen en Rascafría"></div>
+  </section>
+
+  <section class="diapo">
+    <div class="texto">
+      <div class="paso">10 · Riqueza</div>
+      <h2>¿Dónde hay más variedad?</h2>
+      <p>El <b>mapa de riqueza</b> colorea el territorio según el número de plantas: cuanto más oscuro, más especies.</p>
+      <p>Se puede filtrar por <b>familia</b>, por ejemplo solo las orquídeas.</p>
+    </div>
+    <div class="imagen"><img src="img/10_flora_riqueza.webp" alt="Mapa de riqueza: la Comunidad de Madrid coloreada en verdes según el número de plantas"></div>
+  </section>
+
+  <section class="diapo vertical">
+    <div class="texto">
+      <div class="paso">11 · En el móvil</div>
+      <h2>También en el móvil</h2>
+      <p>El mapa funciona igual en el teléfono, sin instalar nada. Basta con abrir el enlace.</p>
+      <p>Sirve en el campo para saber por qué cañada vas o qué espacio protegido estás pisando.</p>
+    </div>
+    <div class="imagen"><img src="img/11_movil.webp" alt="El mapa abierto en un teléfono móvil"></div>
+  </section>
+
+  <section class="diapo portada">
+    <div class="texto">
+      <div class="paso">Pruébalo</div>
+      <h1>Explora tu territorio</h1>
+      <p>Todos los datos son abiertos y salen de fuentes oficiales: Comunidad de Madrid (IDEM), Ministerio para la Transición Ecológica, OpenStreetMap, GBIF y Wikipedia.</p>
+      <a class="boton" href="../../" target="_blank" rel="noopener">Abrir el mapa</a>
+      <p class="nota">Código y fuentes de cada capa en <a href="https://github.com/Suntsun/mapa-medioambiental-madrid">GitHub</a>.</p>
+    </div>
+    <div class="imagen"><img src="img/05_combinar.webp" alt="Cañadas reales y espacios protegidos de la Comunidad de Madrid"></div>
+  </section>
+
+</main>
+
+<nav class="nav">
+  <button id="ant" type="button" aria-label="Diapositiva anterior">← Anterior</button>
+  <span id="contador" aria-live="polite"></span>
+  <button id="sig" type="button" aria-label="Diapositiva siguiente">Siguiente →</button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+  var diapos = document.querySelectorAll('.diapo');
+  var ant = document.getElementById('ant'), sig = document.getElementById('sig');
+  var contador = document.getElementById('contador'), progreso = document.getElementById('progreso');
+  var n = diapos.length, i = 0;
+
+  function ir(k) {
+    i = Math.max(0, Math.min(n - 1, k));
+    diapos.forEach(function (d, j) { d.classList.toggle('activa', j === i); });
+    contador.textContent = (i + 1) + ' / ' + n;
+    ant.disabled = i === 0;
+    sig.disabled = i === n - 1;
+    progreso.style.width = ((i + 1) / n * 100) + '%';
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  ant.addEventListener('click', function () { ir(i - 1); });
+  sig.addEventListener('click', function () { ir(i + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); ir(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); ir(i - 1); }
+    else if (e.key === 'Home') ir(0);
+    else if (e.key === 'End') ir(n - 1);
+  });
+
+  // Deslizar con el dedo
+  var x0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) ir(dx < 0 ? i + 1 : i - 1);
+    x0 = null;
+  });
+
+  // Abrir en una diapositiva concreta: presentacion/#5
+  var h = parseInt(location.hash.slice(1), 10);
+  ir(isNaN(h) ? 0 : h - 1);
+})();
+</script>
+</body>
+</html>
