@@ -4,6 +4,8 @@
 
 **[▶ Ver el mapa](https://suntsun.github.io/mapa-medioambiental-madrid/)**
 
+[![Presentación: cómo funciona el mapa, paso a paso. Pulsa para verla completa](docs/presentacion/presentacion.gif)](https://suntsun.github.io/mapa-medioambiental-madrid/docs/presentacion/)
+
 Explora el territorio de la Comunidad de Madrid a través de este mapa web interactivo, construido con Leaflet 1.9.4 (incluido localmente en `vendor/leaflet/`) y datos geográficos abiertos en formato GeoJSON.
 
 Podrás descubrir y combinar 18 capas temáticas relacionadas con el medio natural y el territorio: ríos y embalses, espacios naturales protegidos, vías pecuarias, municipios y divisiones administrativas, equipamientos ambientales y mucho más.
